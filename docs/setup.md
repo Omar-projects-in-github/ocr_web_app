@@ -40,7 +40,7 @@ Python 3.13.9
 Conda 26.1.1
 
 ## Model
-Model name: Chandra OCR 2
+Model type: self-hosted vision-language OCR model
 
 ## Inference
 vLLM

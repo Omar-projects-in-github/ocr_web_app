@@ -1,0 +1,21 @@
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant B as Browser
+    participant N as ngrok + Nginx
+    participant S as Streamlit
+    participant F as FastAPI
+    participant W as Worker thread
+
+    U->>B: Choose a file
+    B->>N: PUT /_stcore/upload_file (HTTPS)
+    N->>S: Forward if 20 MB or less
+    S-->>B: 204 No Content
+    U->>B: Click OCR
+    B->>S: Button event (WebSocket, through ngrok + Nginx)
+    S->>F: POST /ocr (multipart/form-data)
+    F->>F: Check extension, content and size
+    F->>F: Save temporary file, register job
+    F->>W: Start background thread
+    F-->>S: 202 Accepted, job_id
+    Note over S,F: Streamlit starts polling while the worker runs

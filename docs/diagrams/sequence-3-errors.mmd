@@ -1,0 +1,30 @@
+sequenceDiagram
+    autonumber
+    participant B as Browser
+    participant S as Streamlit
+    participant F as FastAPI
+    participant W as Worker thread
+    participant V as vLLM
+
+    alt Invalid upload
+        S->>F: POST /ocr
+        F-->>S: 400 or 413 with detail
+        S-->>B: Show the detail message
+    else Processing fails after the job was accepted
+        S->>F: POST /ocr
+        F->>W: Start background thread
+        F-->>S: 202 Accepted, job_id
+        W->>V: POST /v1/chat/completions
+        V-->>W: Error
+        loop Up to 6 retries, waiting 2 s to 12 s
+            W->>V: Retry with a higher temperature
+            V-->>W: Error
+        end
+        W->>W: Mark job as failed, delete temporary file
+        S->>F: GET /ocr/status/{job_id}
+        F-->>S: 200 OK, status = failed, error
+        S-->>B: Show the error message
+    else Backend unreachable or request timeout
+        S-xF: POST /ocr or GET /ocr/status/{job_id}
+        S-->>B: Could not connect the OCR backend
+    end

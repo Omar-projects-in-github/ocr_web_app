@@ -1,0 +1,19 @@
+sequenceDiagram
+    autonumber
+    participant D as Docker Compose
+    participant V as vLLM
+    participant F as FastAPI
+    participant T as Warm-up thread
+
+    D->>V: Start container, load OCR model weights
+    loop Every 10 s until healthy
+        D->>V: GET /v1/models
+    end
+    V-->>D: 200 OK, service is healthy
+    D->>F: Start backend, then frontend, Nginx and ngrok
+    F->>T: Start warm-up in the background
+    Note over F: API already accepts requests
+    T->>V: POST /v1/chat/completions (generated test image)
+    V-->>T: 200 OK
+    T->>F: model_ready = true
+    Note over F: GET /health reports model_ready
