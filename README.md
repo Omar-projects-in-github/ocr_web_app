@@ -6,7 +6,7 @@ A web application where a user uploads an image or PDF document.
 The server sends the document to an OCR model and returns the
 transcribed text to the user.
 
-**Live demo:** https://flame-tigress-unmovable.ngrok-free.dev
+<!-- **Live demo:** https://flame-tigress-unmovable.ngrok-free.dev -->
 
 Upload a JPG/PNG/PDF (≤ 20 MB) and get the text back. It runs a vision-language OCR model on my own GPU server. (If you see an ngrok notice, click "Visit Site".)
 
